@@ -2,17 +2,21 @@
 
 ## Entorn i Stack Tècnic
 - Llenguatge: Python 3.11+
-- Interfície: Línia de comandes (CLI) amb mòdul `argparse` o `cmd`  
+- Interfície: Línia de comandes (CLI) amb mòdul `argparse` o `cmd`
 - Manteniment de Dades: Fitxer JSON local (`data/tasks.json`)
 
 ## Comandes de Desenvolupament
 - Executar aplicació: `python3 src/tasks_app.py`
 - Executar tots els tests: `python3 -m pytest test`
-- Executar test únic: `python3 -m pytest test/test_task.py`
+- Executar test únic: `python3 -m pytest test/test_tasks.py`
 
 ## Convencions de Codi
 - Estil: PEP8.
 - Idioma del codi i comentaris: Català (mantenir consistència en noms de variables).
+
+## Fases de Treball
+- Preparació documental: modifica només `AGENTS.md`, `SPECIFICATIONS.md` i `TASKS.md`; no implementis funcionalitats ni facis commits fins a la confirmació de l'usuari.
+- Implementació: segueix les regles següents i limita els canvis de codi a `src/` i `test/`.
 
 ## Regles de Gestió de Tasques (`TASKS.md`)
 1. Llegeix `TASKS.md` i identifica la següent tasca amb estat `[ ]`.
