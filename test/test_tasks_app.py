@@ -26,7 +26,38 @@ def projecte_aillat(tmp_path):
     return tmp_path, fitxer_tasques
 
 
-def executar_cli(projecte, *arguments):
+@pytest.fixture
+def projecte_amb_tasca_amb_data_llimit(projecte_aillat):
+    _, fitxer_tasques = projecte_aillat
+    tasca = {
+        "id": 1,
+        "títol": "Pràctica 1",
+        "assignatura": "RS",
+        "estat": "pendent",
+        "data_llimit": "2026-12-20",
+    }
+    fitxer_tasques.write_text(
+        json.dumps([tasca], ensure_ascii=False), encoding="utf-8"
+    )
+    return projecte_aillat
+
+
+@pytest.fixture
+def projecte_amb_tasca_sense_data_llimit(projecte_aillat):
+    _, fitxer_tasques = projecte_aillat
+    tasca = {
+        "id": 1,
+        "títol": "Pràctica 1",
+        "assignatura": "RS",
+        "estat": "pendent",
+    }
+    fitxer_tasques.write_text(
+        json.dumps([tasca], ensure_ascii=False), encoding="utf-8"
+    )
+    return projecte_aillat
+
+
+def executar_cli(projecte, *arguments, check=True):
     directori, _ = projecte
     return subprocess.run(
         [sys.executable, "src/tasks_app.py", *arguments],
@@ -34,7 +65,7 @@ def executar_cli(projecte, *arguments):
         capture_output=True,
         text=True,
         encoding="utf-8",
-        check=True,
+        check=check,
     )
 
 
@@ -174,6 +205,202 @@ def test_gs11_data_invalida_en_crear_tasca(projecte_aillat):
         "Error: data invàlida. Cal format YYYY-MM-DD."
     )
     assert json.loads(fitxer_tasques.read_text(encoding="utf-8")) == []
+
+
+def test_gs06_modificacio_del_titol(projecte_amb_tasca_amb_data_llimit):
+    resultat = executar_cli(
+        projecte_amb_tasca_amb_data_llimit,
+        "update",
+        "--id",
+        "1",
+        "--title",
+        "Pràctica 1 revisada",
+    )
+
+    assert resultat.stdout.strip() == "Tasca [ID: 1] modificada amb èxit"
+
+    _, fitxer_tasques = projecte_amb_tasca_amb_data_llimit
+    tasques = json.loads(fitxer_tasques.read_text(encoding="utf-8"))
+    assert tasques == [
+        {
+            "id": 1,
+            "títol": "Pràctica 1 revisada",
+            "assignatura": "RS",
+            "estat": "pendent",
+            "data_llimit": "2026-12-20",
+        }
+    ]
+
+
+def test_gs07_modificacio_de_l_assignatura(
+    projecte_amb_tasca_amb_data_llimit,
+):
+    resultat = executar_cli(
+        projecte_amb_tasca_amb_data_llimit,
+        "update",
+        "--id",
+        "1",
+        "--subject",
+        "RS2",
+    )
+
+    assert resultat.stdout.strip() == "Tasca [ID: 1] modificada amb èxit"
+
+    _, fitxer_tasques = projecte_amb_tasca_amb_data_llimit
+    tasques = json.loads(fitxer_tasques.read_text(encoding="utf-8"))
+    assert tasques == [
+        {
+            "id": 1,
+            "títol": "Pràctica 1",
+            "assignatura": "RS2",
+            "estat": "pendent",
+            "data_llimit": "2026-12-20",
+        }
+    ]
+
+
+def test_gs08_modificacio_de_la_data_llimit(
+    projecte_amb_tasca_amb_data_llimit,
+):
+    resultat = executar_cli(
+        projecte_amb_tasca_amb_data_llimit,
+        "update",
+        "--id",
+        "1",
+        "--due",
+        "2026-12-23",
+    )
+
+    assert resultat.stdout.strip() == "Tasca [ID: 1] modificada amb èxit"
+
+    _, fitxer_tasques = projecte_amb_tasca_amb_data_llimit
+    tasques = json.loads(fitxer_tasques.read_text(encoding="utf-8"))
+    assert tasques == [
+        {
+            "id": 1,
+            "títol": "Pràctica 1",
+            "assignatura": "RS",
+            "estat": "pendent",
+            "data_llimit": "2026-12-23",
+        }
+    ]
+
+
+def test_gs09_modificacio_sense_atributs(
+    projecte_amb_tasca_sense_data_llimit,
+):
+    resultat = executar_cli(
+        projecte_amb_tasca_sense_data_llimit,
+        "update",
+        "--id",
+        "1",
+        check=False,
+    )
+
+    assert resultat.stdout.strip() == (
+        "Error: cal indicar almenys un atribut (--title, --subject o --due)."
+    )
+
+    _, fitxer_tasques = projecte_amb_tasca_sense_data_llimit
+    tasques = json.loads(fitxer_tasques.read_text(encoding="utf-8"))
+    assert tasques == [
+        {
+            "id": 1,
+            "títol": "Pràctica 1",
+            "assignatura": "RS",
+            "estat": "pendent",
+        }
+    ]
+
+
+def test_gs10_modificacio_amb_id_inexistent(
+    projecte_amb_tasca_sense_data_llimit,
+):
+    resultat = executar_cli(
+        projecte_amb_tasca_sense_data_llimit,
+        "update",
+        "--id",
+        "99",
+        "--title",
+        "Prova",
+        check=False,
+    )
+
+    assert resultat.stdout.strip() == (
+        "Error: no existeix la tasca amb ID 99."
+    )
+
+    _, fitxer_tasques = projecte_amb_tasca_sense_data_llimit
+    tasques = json.loads(fitxer_tasques.read_text(encoding="utf-8"))
+    assert tasques == [
+        {
+            "id": 1,
+            "títol": "Pràctica 1",
+            "assignatura": "RS",
+            "estat": "pendent",
+        }
+    ]
+
+
+def test_gs12_data_invalida_en_modificar(
+    projecte_amb_tasca_amb_data_llimit,
+):
+    resultat = executar_cli(
+        projecte_amb_tasca_amb_data_llimit,
+        "update",
+        "--id",
+        "1",
+        "--due",
+        "2026-13-01",
+        check=False,
+    )
+
+    assert resultat.stdout.strip() == (
+        "Error: data invàlida. Cal format YYYY-MM-DD."
+    )
+
+    _, fitxer_tasques = projecte_amb_tasca_amb_data_llimit
+    tasques = json.loads(fitxer_tasques.read_text(encoding="utf-8"))
+    assert tasques == [
+        {
+            "id": 1,
+            "títol": "Pràctica 1",
+            "assignatura": "RS",
+            "estat": "pendent",
+            "data_llimit": "2026-12-20",
+        }
+    ]
+
+
+def test_gs22_modificacio_simultania_dels_tres_atributs(
+    projecte_amb_tasca_amb_data_llimit,
+):
+    resultat = executar_cli(
+        projecte_amb_tasca_amb_data_llimit,
+        "update",
+        "--id",
+        "1",
+        "--title",
+        "Nou títol",
+        "--subject",
+        "Nova assignatura",
+        "--due",
+        "2026-12-23",
+    )
+
+    assert resultat.stdout.strip() == "Tasca [ID: 1] modificada amb èxit"
+
+    _, fitxer_tasques = projecte_amb_tasca_amb_data_llimit
+    tasques = json.loads(fitxer_tasques.read_text(encoding="utf-8"))
+    assert tasques == [
+        {
+            "id": 1,
+            "títol": "Nou títol",
+            "assignatura": "Nova assignatura",
+            "estat": "pendent",
+            "data_llimit": "2026-12-23",
+        }
+    ]
 
 
 def test_task_2_1_model_serialitza_data_llimit():
