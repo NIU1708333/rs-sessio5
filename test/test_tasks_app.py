@@ -99,6 +99,83 @@ def test_gs03_llistat_amb_tasques(projecte_aillat):
     ]
 
 
+def test_gs04_afegir_tasca_amb_data_llimit(projecte_aillat):
+    resultat = executar_cli(
+        projecte_aillat,
+        "add",
+        "--title",
+        "Pràctica 2",
+        "--subject",
+        "RS",
+        "--due",
+        "2026-12-20",
+    )
+
+    assert resultat.stdout.strip() == "Tasca [ID: 1] creada amb èxit"
+
+    _, fitxer_tasques = projecte_aillat
+    tasques = json.loads(fitxer_tasques.read_text(encoding="utf-8"))
+    assert tasques == [
+        {
+            "id": 1,
+            "títol": "Pràctica 2",
+            "assignatura": "RS",
+            "estat": "pendent",
+            "data_llimit": "2026-12-20",
+        }
+    ]
+
+
+def test_gs05_afegir_tasca_sense_data_llimit(projecte_aillat):
+    resultat = executar_cli(
+        projecte_aillat,
+        "add",
+        "--title",
+        "Apunts",
+        "--subject",
+        "SO",
+    )
+
+    assert resultat.stdout.strip() == "Tasca [ID: 1] creada amb èxit"
+
+    _, fitxer_tasques = projecte_aillat
+    tasques = json.loads(fitxer_tasques.read_text(encoding="utf-8"))
+    assert tasques == [
+        {
+            "id": 1,
+            "títol": "Apunts",
+            "assignatura": "SO",
+            "estat": "pendent",
+        }
+    ]
+
+
+def test_gs11_data_invalida_en_crear_tasca(projecte_aillat):
+    directori, fitxer_tasques = projecte_aillat
+    resultat = subprocess.run(
+        [
+            sys.executable,
+            "src/tasks_app.py",
+            "add",
+            "--title",
+            "Pràctica 3",
+            "--subject",
+            "RS",
+            "--due",
+            "2026-02-30",
+        ],
+        cwd=directori,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+    )
+
+    assert resultat.stdout.strip() == (
+        "Error: data invàlida. Cal format YYYY-MM-DD."
+    )
+    assert json.loads(fitxer_tasques.read_text(encoding="utf-8")) == []
+
+
 def test_task_2_1_model_serialitza_data_llimit():
     sys.path.insert(0, str(ARREL / "src"))
     from models import Task
