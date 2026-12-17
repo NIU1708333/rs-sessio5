@@ -18,7 +18,7 @@ Objectiu: Incorporar la data límit, la modificació per ID, la finalització de
 
 ### Tasques d'Execució:
 
-- [ ] Tasca 2.1: Estendre el model `Task` amb el camp opcional `data_llimit` i la seva serialització JSON, mantenint les tasques sense data límit. (Requisits RF-05 i RF-13; escenaris GS-04, GS-05 i GS-20)
+- [x] Tasca 2.1: Estendre el model `Task` amb el camp opcional `data_llimit` i la seva serialització JSON, mantenint les tasques sense data límit. (Requisits RF-05 i RF-13; escenaris GS-04, GS-05 i GS-20)
 - [ ] Tasca 2.2: Afegir l'argument `--due YYYY-MM-DD` a l'ordre `add`, validar la data i desar-la al camp `data_llimit`. (Requisits RF-05 i RF-06; escenaris GS-04, GS-05 i GS-11)
 - [ ] Tasca 2.3: Implementar l'ordre `update --id ID` amb `--title`, `--subject` i `--due`, modificant només els atributs indicats, inclosa la modificació simultània dels tres, i validant atributs omesos, ID inexistent i data invàlida. (Requisits RF-06, RF-07, RF-08 i RF-09; escenaris GS-06, GS-07, GS-08, GS-09, GS-10, GS-12 i GS-22)
 - [ ] Tasca 2.4: Implementar l'ordre `complete --id ID` per portar l'estat a `completada`, amb comportament idempotent i validació d'ID inexistent. (Requisits RF-09 i RF-10; escenaris GS-13, GS-14 i GS-15)

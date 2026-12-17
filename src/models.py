@@ -8,14 +8,18 @@ class Task:
     titol: str
     assignatura: str
     estat: str = "pendent"
+    data_llimit: str | None = None
 
     def to_dict(self):
-        return {
+        dades = {
             "id": self.id,
             "títol": self.titol,
             "assignatura": self.assignatura,
             "estat": self.estat,
         }
+        if self.data_llimit is not None:
+            dades["data_llimit"] = self.data_llimit
+        return dades
 
     def to_json(self):
         return json.dumps(self.to_dict(), ensure_ascii=False)
@@ -33,6 +37,7 @@ class Task:
             titol=titol,
             assignatura=assignatura,
             estat=dades.get("estat", dades.get("status", "pendent")),
+            data_llimit=dades.get("data_llimit"),
         )
 
     @classmethod

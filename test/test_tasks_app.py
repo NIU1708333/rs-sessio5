@@ -97,3 +97,91 @@ def test_gs03_llistat_amb_tasques(projecte_aillat):
         "[1] Pràctica 1 (RS) - estat: pendent",
         "[2] Examen parcial (SO) - estat: pendent",
     ]
+
+
+def test_task_2_1_model_serialitza_data_llimit():
+    sys.path.insert(0, str(ARREL / "src"))
+    from models import Task
+
+    tasca = Task(
+        id=1,
+        titol="Pràctica 2",
+        assignatura="RS",
+        data_llimit="2026-12-20",
+    )
+    assert tasca.to_dict() == {
+        "id": 1,
+        "títol": "Pràctica 2",
+        "assignatura": "RS",
+        "estat": "pendent",
+        "data_llimit": "2026-12-20",
+    }
+
+
+def test_task_2_1_model_omet_data_llimit_quan_absent():
+    sys.path.insert(0, str(ARREL / "src"))
+    from models import Task
+
+    tasca = Task(id=1, titol="Apunts", assignatura="SO")
+    assert "data_llimit" not in tasca.to_dict()
+
+
+def test_task_2_1_model_carrega_tasca_antiga_sense_data_llimit():
+    sys.path.insert(0, str(ARREL / "src"))
+    from models import Task
+
+    tasca = Task.from_dict(
+        {
+            "id": 1,
+            "títol": "Pràctica 1",
+            "assignatura": "RS",
+            "estat": "pendent",
+        }
+    )
+    assert tasca.data_llimit is None
+    assert tasca.to_dict() == {
+        "id": 1,
+        "títol": "Pràctica 1",
+        "assignatura": "RS",
+        "estat": "pendent",
+    }
+
+
+def test_task_2_1_model_carrega_data_llimit_null():
+    sys.path.insert(0, str(ARREL / "src"))
+    from models import Task
+
+    tasca = Task.from_dict(
+        {
+            "id": 1,
+            "títol": "Pràctica 1",
+            "assignatura": "RS",
+            "estat": "pendent",
+            "data_llimit": None,
+        }
+    )
+    assert tasca.data_llimit is None
+
+
+def test_task_2_1_cli_compatible_amb_tasca_sense_data_llimit(projecte_aillat):
+    _, fitxer_tasques = projecte_aillat
+    fitxer_tasques.write_text(
+        json.dumps(
+            [
+                {
+                    "id": 1,
+                    "títol": "Pràctica 1",
+                    "assignatura": "RS",
+                    "estat": "pendent",
+                }
+            ],
+            ensure_ascii=False,
+        ),
+        encoding="utf-8",
+    )
+
+    resultat = executar_cli(projecte_aillat, "list")
+
+    assert resultat.stdout.splitlines() == [
+        "[1] Pràctica 1 (RS) - estat: pendent",
+    ]
